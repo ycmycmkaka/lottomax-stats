@@ -46,7 +46,7 @@ def parse_draw(html, draw_date):
 
     date_heading = heading.find_next("h2")
     expected = (
-        rf"0?{draw_date.day}(?:er)?\s+"
+        rf"0?{draw_date.day}(?:\s*er)?\s+"
         rf"{FRENCH_MONTHS[draw_date.month - 1]}\s+{draw_date.year}"
     )
     if date_heading is None or not re.fullmatch(
