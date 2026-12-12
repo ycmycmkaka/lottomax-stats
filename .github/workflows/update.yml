@@ -1,3 +1,4 @@
+
 name: Lotto Max Auto Scraper
 
 on:
@@ -5,11 +6,22 @@ on:
     - cron: '0 8 * * 3,6'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: lotto-max-scraper
+  cancel-in-progress: false
+
 jobs:
   run-analysis:
     runs-on: ubuntu-24.04
+
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -19,6 +31,9 @@ jobs:
       - name: Install Dependencies
         run: pip install pandas requests beautifulsoup4
 
+      - name: Sync Latest Repository
+        run: git pull --rebase origin main
+
       - name: Run Scraper
         run: python scraper.py
 
@@ -26,6 +41,14 @@ jobs:
         run: |
           git config --global user.name 'Scraper Bot'
           git config --global user.email 'bot@noreply.github.com'
+
           git add data.csv
-          git commit -m "Auto-fetch: Latest Lotto Max results" || exit 0
-          git push
+
+          if git diff --cached --quiet; then
+            echo "No new Lotto Max results. Nothing to commit."
+            exit 0
+          fi
+
+          git commit -m "Auto-fetch: Latest Lotto Max results"
+          git pull --rebase origin main
+          git push origin main
